@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mente em Equilíbrio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e14;
+    --surface: #16161f;
+    --surface2: #1e1e2a;
+    --border: #2a2a3a;
+    --text: #e8e8f0;
+    --muted: #8888a8;
+    --accent: #7c6ff7;
+    --accent2: #f76f9e;
+    --accent3: #6ff7c4;
+    --accent4: #f7c46f;
+    --glow: rgba(124,111,247,0.25);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── SCREENS ─── */
+  .screen { display:none; min-height:100vh; }
+  .screen.active { display:flex; flex-direction:column; }
+
+  /* ─── NOISE OVERLAY ─── */
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events:none; z-index:9999; opacity:.4;
+  }
+
+  /* ─── TYPOGRAPHY ─── */
+  h1,h2,h3 { font-family:'Syne', sans-serif; }
+
+  /* ─── BLOBS ─── */
+  .blob {
+    position:absolute; border-radius:50%;
+    filter:blur(80px); pointer-events:none; opacity:.18;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:1.2rem 2rem; border-bottom:1px solid var(--border);
+    background: rgba(14,14,20,0.8); backdrop-filter:blur(12px);
+    position:sticky; top:0; z-index:100;
+  }
+  .nav-logo { font-family:'Syne',sans-serif; font-weight:800; font-size:1.1rem; color:var(--accent); letter-spacing:-.02em; }
+  .nav-steps { display:flex; gap:.5rem; }
+  .nav-step {
+    width:28px; height:28px; border-radius:50%;
+    border:2px solid var(--border); display:flex; align-items:center; justify-content:center;
+    font-size:.7rem; font-weight:600; color:var(--muted); cursor:pointer; transition:.2s;
+  }
+  .nav-step.done { border-color:var(--accent3); color:var(--accent3); }
+  .nav-step.active { border-color:var(--accent); color:var(--accent); background:var(--glow); }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-bar { height:3px; background:var(--border); }
+  .progress-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .5s ease; }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.75rem 1.75rem; border-radius:12px; border:none;
+    font-family:'Syne',sans-serif; font-weight:700; font-size:.95rem;
+    cursor:pointer; transition:.2s; text-decoration:none;
+  }
+  .btn-primary { background:var(--accent); color:#fff; box-shadow:0 0 24px var(--glow); }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 4px 32px var(--glow); }
+  .btn-outline { background:transparent; color:var(--text); border:2px solid var(--border); }
+  .btn-outline:hover { border-color:var(--accent); color:var(--accent); }
+  .btn-ghost { background:var(--surface2); color:var(--text); }
+  .btn-ghost:hover { background:var(--border); }
+  .btn-success { background:var(--accent3); color:#0e0e14; }
+  .btn-danger { background:var(--accent2); color:#fff; }
+
+  /* ─── CARD ─── */
+  .card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:20px; padding:1.5rem; transition:.2s;
+  }
+  .card:hover { border-color:var(--accent); transform:translateY(-2px); }
+
+  /* ─── TAG ─── */
+  .tag {
+    display:inline-flex; align-items:center; gap:.35rem;
+    padding:.25rem .75rem; border-radius:20px; font-size:.75rem;
+    font-weight:500; letter-spacing:.02em;
+  }
+
+  /* ─── BADGE ─── */
+  .badge {
+    width:48px; height:48px; border-radius:14px;
+    display:flex; align-items:center; justify-content:center; font-size:1.5rem;
+  }
+
+  /* ═══════════════════════════════════════
+     SCREEN 1 — HOME
+  ═══════════════════════════════════════ */
+  #home {
+    position:relative; align-items:center; justify-content:center;
+    text-align:center; padding:2rem; overflow:hidden;
+  }
+  #home .blob-1 { width:500px; height:500px; background:var(--accent); top:-100px; left:-150px; }
+  #home .blob-2 { width:400px; height:400px; background:var(--accent2); bottom:-80px; right:-100px; }
+
+  .home-eyebrow {
+    display:inline-flex; align-items:center; gap:.5rem;
+    background:var(--surface); border:1px solid var(--border);
+    padding:.4rem 1rem; border-radius:20px; font-size:.8rem;
+    color:var(--muted); margin-bottom:2rem;
+  }
+  .home-eyebrow span { color:var(--accent3); font-weight:600; }
+
+  .home-title {
+    font-size:clamp(2.5rem,6vw,4.5rem); font-weight:800;
+    line-height:1.05; letter-spacing:-.03em; margin-bottom:1.5rem;
+  }
+  .home-title .highlight {
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+
+  .home-desc { font-size:1.1rem; color:var(--muted); max-width:520px; line-height:1.7; margin:0 auto 2.5rem; }
+
+  .home-modules {
+    display:flex; gap:.75rem; justify-content:center; flex-wrap:wrap; margin-bottom:3rem;
+  }
+  .home-module {
+    display:flex; align-items:center; gap:.5rem;
+    background:var(--surface); border:1px solid var(--border);
+    padding:.6rem 1.1rem; border-radius:12px; font-size:.85rem;
+  }
+
+  .home-cta { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+
+  /* ═══════════════════════════════════════
+     SCREEN 2 — INFORMAÇÕES
+  ═══════════════════════════════════════ */
+  #info { padding:2rem; max-width:900px; margin:0 auto; width:100%; }
+
+  .section-header { margin-bottom:2.5rem; }
+  .section-eyebrow {
+    font-size:.75rem; font-weight:600; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--accent); margin-bottom:.75rem;
+  }
+  .section-title { font-size:2rem; font-weight:800; letter-spacing:-.02em; margin-bottom:.75rem; }
+  .section-desc { color:var(--muted); font-size:1rem; line-height:1.7; }
+
+  .info-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.25rem; margin-bottom:2rem; }
+
+  .info-card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:1.5rem; }
+  .info-card-icon { font-size:2rem; margin-bottom:1rem; }
+  .info-card h3 { font-size:1.1rem; font-weight:700; margin-bottom:.5rem; }
+  .info-card p { color:var(--muted); font-size:.9rem; line-height:1.6; }
+  .info-card .stat { font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; color:var(--accent); margin-top:1rem; }
+
+  .info-fact-bar {
+    background:var(--surface); border:1px solid var(--border); border-radius:20px;
+    padding:1.5rem; margin-bottom:2rem;
+  }
+  .info-fact-bar h3 { font-size:1rem; font-weight:700; margin-bottom:1.25rem; }
+  .fact-item { margin-bottom:1rem; }
+  .fact-label { display:flex; justify-content:space-between; font-size:.85rem; color:var(--muted); margin-bottom:.4rem; }
+  .fact-track { height:8px; background:var(--border); border-radius:4px; overflow:hidden; }
+  .fact-fill { height:100%; border-radius:4px; transition:width 1s ease; }
+
+  .info-tips { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; }
+  .tip-card {
+    background:var(--surface2); border-radius:16px; padding:1.25rem;
+    display:flex; gap:.75rem; align-items:flex-start;
+  }
+  .tip-icon { font-size:1.5rem; flex-shrink:0; }
+  .tip-card h4 { font-size:.9rem; font-weight:600; margin-bottom:.25rem; }
+  .tip-card p { color:var(--muted); font-size:.8rem; line-height:1.5; }
+
+  /* ═══════════════════════════════════════
+     SCREEN 3 — QUIZ
+  ═══════════════════════════════════════ */
+  #quiz { padding:2rem; max-width:720px; margin:0 auto; width:100%; }
+
+  .quiz-meta {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:2rem; flex-wrap:wrap; gap:1rem;
+  }
+  .quiz-counter { font-size:.85rem; color:var(--muted); }
+  .quiz-score-display {
+    background:var(--surface); border:1px solid var(--border);
+    padding:.4rem 1rem; border-radius:20px; font-size:.85rem;
+    font-weight:600; color:var(--accent3);
+  }
+
+  .quiz-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:24px; padding:2rem; margin-bottom:1.5rem;
+  }
+  .quiz-tag { margin-bottom:1rem; }
+  .quiz-question { font-size:1.3rem; font-weight:700; line-height:1.4; margin-bottom:1.75rem; }
+
+  .quiz-options { display:flex; flex-direction:column; gap:.75rem; }
+  .quiz-option {
+    background:var(--surface2); border:2px solid var(--border);
+    border-radius:14px; padding:1rem 1.25rem;
+    cursor:pointer; transition:.2s; text-align:left;
+    font-family:'DM Sans',sans-serif; font-size:.95rem; color:var(--text);
+    display:flex; align-items:center; gap:.75rem;
+  }
+  .quiz-option:hover { border-color:var(--accent); background:rgba(124,111,247,.08); }
+  .quiz-option.correct { border-color:var(--accent3); background:rgba(111,247,196,.1); color:var(--accent3); }
+  .quiz-option.wrong { border-color:var(--accent2); background:rgba(247,111,158,.1); color:var(--accent2); }
+  .quiz-option.disabled { pointer-events:none; }
+  .opt-letter {
+    width:30px; height:30px; border-radius:8px; background:var(--border);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:.8rem; flex-shrink:0;
+  }
+
+  .quiz-feedback {
+    border-radius:14px; padding:1rem 1.25rem; margin-top:1rem;
+    font-size:.9rem; line-height:1.6; display:none;
+  }
+  .quiz-feedback.show { display:block; }
+  .quiz-feedback.correct { background:rgba(111,247,196,.1); border:1px solid var(--accent3); color:var(--accent3); }
+  .quiz-feedback.wrong { background:rgba(247,111,158,.1); border:1px solid var(--accent2); color:var(--accent2); }
+
+  .quiz-nav { display:flex; justify-content:flex-end; gap:1rem; }
+
+  /* QUIZ RESULT */
+  .quiz-result {
+    text-align:center; padding:3rem 2rem;
+    background:var(--surface); border:1px solid var(--border); border-radius:24px;
+  }
+  .result-emoji { font-size:4rem; margin-bottom:1rem; }
+  .result-score { font-family:'Syne',sans-serif; font-size:3rem; font-weight:800; color:var(--accent); margin-bottom:.5rem; }
+  .result-label { font-size:1.2rem; font-weight:600; margin-bottom:1rem; }
+  .result-desc { color:var(--muted); max-width:420px; margin:0 auto 2rem; line-height:1.7; }
+  .result-stars { font-size:2rem; margin-bottom:1.5rem; }
+
+  /* ═══════════════════════════════════════
+     SCREEN 4 — JOGO
+  ═══════════════════════════════════════ */
+  #game { padding:2rem; max-width:800px; margin:0 auto; width:100%; }
+
+  .game-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:2rem; flex-wrap:wrap; gap:1rem; }
+  .game-stats { display:flex; gap:1rem; }
+  .game-stat {
+    background:var(--surface); border:1px solid var(--border);
+    padding:.5rem 1rem; border-radius:12px; font-size:.85rem;
+    display:flex; align-items:center; gap:.4rem;
+  }
+  .game-stat strong { color:var(--accent); font-family:'Syne',sans-serif; }
+
+  .game-instruction {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:1.25rem; margin-bottom:1.5rem;
+    font-size:.9rem; color:var(--muted); text-align:center;
+  }
+
+  /* SCENARIO */
+  .scenario-box {
+    background:linear-gradient(135deg,var(--surface),var(--surface2));
+    border:1px solid var(--border); border-radius:24px; padding:2rem; margin-bottom:1.5rem;
+  }
+  .scenario-character {
+    display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem;
+  }
+  .char-avatar {
+    width:56px; height:56px; border-radius:16px; font-size:1.75rem;
+    background:var(--surface2); display:flex; align-items:center; justify-content:center;
+    border:2px solid var(--border);
+  }
+  .char-name { font-weight:700; font-size:1rem; }
+  .char-context { font-size:.8rem; color:var(--muted); margin-top:.1rem; }
+  .scenario-text { font-size:1rem; line-height:1.7; color:var(--text); font-style:italic; }
+  .scenario-text em { color:var(--accent4); font-style:normal; font-weight:600; }
+
+  .game-choices { display:flex; flex-direction:column; gap:.75rem; }
+  .game-choice {
+    background:var(--surface2); border:2px solid var(--border);
+    border-radius:14px; padding:1rem 1.25rem;
+    cursor:pointer; transition:.2s; text-align:left;
+    font-family:'DM Sans',sans-serif; font-size:.9rem; color:var(--text);
+    display:flex; align-items:flex-start; gap:.75rem;
+  }
+  .game-choice:hover { border-color:var(--accent); transform:translateX(4px); }
+  .game-choice.good { border-color:var(--accent3); background:rgba(111,247,196,.08); }
+  .game-choice.neutral { border-color:var(--accent4); background:rgba(247,196,111,.08); }
+  .game-choice.bad { border-color:var(--accent2); background:rgba(247,111,158,.08); }
+  .game-choice.disabled { pointer-events:none; }
+  .choice-icon { font-size:1.25rem; flex-shrink:0; }
+
+  .game-outcome {
+    border-radius:16px; padding:1.25rem; margin-top:1rem; display:none;
+    font-size:.9rem; line-height:1.6;
+  }
+  .game-outcome.show { display:block; }
+  .game-outcome.good { background:rgba(111,247,196,.1); border:1px solid var(--accent3); color:var(--accent3); }
+  .game-outcome.neutral { background:rgba(247,196,111,.1); border:1px solid var(--accent4); color:var(--accent4); }
+  .game-outcome.bad { background:rgba(247,111,158,.1); border:1px solid var(--accent2); color:var(--accent2); }
+
+  .game-nav { display:flex; justify-content:space-between; align-items:center; margin-top:1.5rem; }
+  .wellbeing-bar { flex:1; margin:0 1.5rem; }
+  .wellbeing-label { font-size:.75rem; color:var(--muted); margin-bottom:.4rem; display:flex; justify-content:space-between; }
+  .wellbeing-track { height:10px; background:var(--border); border-radius:5px; overflow:hidden; }
+  .wellbeing-fill { height:100%; border-radius:5px; transition:width .6s ease; background:linear-gradient(90deg,var(--accent2),var(--accent3)); }
+
+  /* GAME END */
+  .game-end {
+    text-align:center; padding:3rem 2rem;
+    background:var(--surface); border:1px solid var(--border); border-radius:24px;
+  }
+  .end-wellbeing { font-family:'Syne',sans-serif; font-size:3rem; font-weight:800; margin:.5rem 0; }
+
+  /* ═══════════════════════════════════════
+     SCREEN 5 — APPS
+  ═══════════════════════════════════════ */
+  #apps { padding:2rem; max-width:900px; margin:0 auto; width:100%; }
+
+  .apps-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.25rem; margin-bottom:2rem; }
+  .app-card {
+    background:var(--surface); border:2px solid var(--border);
+    border-radius:20px; padding:1.5rem; cursor:pointer;
+    transition:.25s; position:relative; overflow:hidden;
+  }
+  .app-card::before {
+    content:''; position:absolute; inset:0; opacity:0;
+    transition:.3s;
+  }
+  .app-card:hover { transform:translateY(-4px); }
+  .app-card.selected { border-color:var(--accent); }
+  .app-card.selected::before { opacity:1; }
+
+  .app-icon { font-size:2.5rem; margin-bottom:1rem; }
+  .app-name { font-family:'Syne',sans-serif; font-weight:700; font-size:1.1rem; margin-bottom:.25rem; }
+  .app-type { font-size:.75rem; color:var(--muted); margin-bottom:.75rem; }
+  .app-desc { font-size:.85rem; color:var(--muted); line-height:1.6; margin-bottom:1rem; }
+  .app-tags { display:flex; flex-wrap:wrap; gap:.4rem; }
+
+  .app-detail {
+    background:var(--surface); border:1px solid var(--border); border-radius:24px;
+    padding:2rem; display:none;
+  }
+  .app-detail.show { display:block; }
+  .app-detail-header { display:flex; gap:1.5rem; align-items:center; margin-bottom:2rem; flex-wrap:wrap; }
+  .app-detail-icon { font-size:3rem; }
+  .app-detail-name { font-size:1.5rem; font-weight:800; }
+  .app-detail-sub { color:var(--muted); font-size:.9rem; }
+
+  .rating-section { margin-bottom:2rem; }
+  .rating-section h3 { font-size:1rem; font-weight:700; margin-bottom:1rem; }
+  .rating-criteria { display:flex; flex-direction:column; gap:.75rem; }
+  .rating-item { display:flex; align-items:center; gap:1rem; }
+  .rating-label { font-size:.85rem; color:var(--muted); width:140px; flex-shrink:0; }
+  .stars-input { display:flex; gap:.3rem; }
+  .star-btn {
+    font-size:1.3rem; cursor:pointer; transition:.15s;
+    background:none; border:none; color:var(--border);
+  }
+  .star-btn.active { color:var(--accent4); }
+  .star-btn:hover { transform:scale(1.2); }
+
+  .reflection-input {
+    width:100%; background:var(--surface2); border:2px solid var(--border);
+    border-radius:12px; padding:1rem; color:var(--text);
+    font-family:'DM Sans',sans-serif; font-size:.9rem;
+    resize:vertical; min-height:80px; margin-bottom:1rem; outline:none;
+    transition:.2s;
+  }
+  .reflection-input:focus { border-color:var(--accent); }
+
+  /* ═══════════════════════════════════════
+     SCREEN 6 — REFLEXÃO / MURAL
+  ═══════════════════════════════════════ */
+  #reflection { padding:2rem; max-width:900px; margin:0 auto; width:100%; }
+
+  .reflection-form {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:24px; padding:2rem; margin-bottom:2rem;
+  }
+  .form-group { margin-bottom:1.5rem; }
+  .form-label { font-size:.85rem; font-weight:600; margin-bottom:.6rem; display:block; color:var(--muted); }
+  .form-label span { color:var(--accent); }
+
+  .emoji-picker { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:.5rem; }
+  .emoji-opt {
+    font-size:1.5rem; cursor:pointer; padding:.4rem;
+    border-radius:10px; border:2px solid transparent; transition:.15s;
+    background:var(--surface2);
+  }
+  .emoji-opt:hover { transform:scale(1.2); }
+  .emoji-opt.selected { border-color:var(--accent); background:rgba(124,111,247,.15); }
+
+  .mural-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+    gap:1rem;
+  }
+  .mural-note {
+    border-radius:16px; padding:1.25rem; position:relative;
+    animation:noteIn .4s ease;
+  }
+  @keyframes noteIn { from { opacity:0; transform:scale(.85) rotate(-3deg); } to { opacity:1; transform:scale(1) rotate(0); } }
+  .mural-note-emoji { font-size:1.75rem; margin-bottom:.6rem; }
+  .mural-note-text { font-size:.85rem; line-height:1.6; font-weight:500; }
+  .mural-note-author { font-size:.75rem; margin-top:.6rem; opacity:.6; }
+  .mural-empty {
+    grid-column:1/-1; text-align:center; padding:3rem;
+    color:var(--muted); font-size:.9rem;
+  }
+
+  /* ═══════════════════════════════════════
+     MISC
+  ═══════════════════════════════════════ */
+  .page-actions {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:2rem; padding-top:1.5rem; border-top:1px solid var(--border);
+  }
+  .divider { height:1px; background:var(--border); margin:2rem 0; }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+  .pulse { animation:pulse 2s infinite; }
+
+  @keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  .fade-in { animation:fadeIn .5s ease forwards; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:var(--bg); }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+  @media(max-width:600px) {
+    nav { padding:1rem; }
+    .home-title { font-size:2rem; }
+    #quiz,#game,#info,#apps,#reflection { padding:1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">🧠 Mente em Equilíbrio</div>
+  <div class="nav-steps">
+    <div class="nav-step active" id="step-0" onclick="goTo('home')" title="Início">1</div>
+    <div class="nav-step" id="step-1" onclick="goTo('info')" title="Informações">2</div>
+    <div class="nav-step" id="step-2" onclick="goTo('quiz')" title="Quiz">3</div>
+    <div class="nav-step" id="step-3" onclick="goTo('game')" title="Jogo">4</div>
+    <div class="nav-step" id="step-4" onclick="goTo('apps')" title="Apps">5</div>
+    <div class="nav-step" id="step-5" onclick="goTo('reflection')" title="Reflexão">6</div>
+  </div>
+</nav>
+<div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+
+<!-- ═══ SCREEN 1: HOME ═══ -->
+<div class="screen active" id="home">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div style="max-width:720px;margin:auto;padding:4rem 2rem;position:relative;z-index:1">
+    <div class="home-eyebrow">✨ Projeto <span>Saúde Mental & Tecnologia</span></div>
+    <h1 class="home-title">Cuidar da mente<br>é <span class="highlight">ciência</span> e<br>também <span class="highlight">arte</span></h1>
+    <p class="home-desc">Explore, aprenda e reflita sobre saúde mental através de informações, um quiz, um jogo de escolhas e um espaço de reflexão coletiva.</p>
+    <div class="home-modules">
+      <div class="home-module">📚 <span>Informações</span></div>
+      <div class="home-module">🎯 <span>Quiz</span></div>
+      <div class="home-module">🎮 <span>Jogo</span></div>
+      <div class="home-module">📱 <span>Avaliação de Apps</span></div>
+      <div class="home-module">💬 <span>Mural</span></div>
+    </div>
+    <div class="home-cta">
+      <button class="btn btn-primary" onclick="goTo('info')">Começar jornada →</button>
+      <button class="btn btn-outline" onclick="goTo('quiz')">Ir direto ao quiz</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 2: INFO ═══ -->
+<div class="screen" id="info">
+  <div style="flex:1;overflow-y:auto;padding-bottom:2rem">
+    <div style="max-width:900px;margin:0 auto;padding:2rem">
+      <div class="section-header fade-in">
+        <div class="section-eyebrow">📚 Módulo 1</div>
+        <h2 class="section-title">O que é saúde mental?</h2>
+        <p class="section-desc">Saúde mental vai muito além de não ter doenças. É sobre como você pensa, sente e lida com os desafios do dia a dia.</p>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-card-icon">🧠</div>
+          <h3>O que é saúde mental?</h3>
+          <p>A OMS define saúde mental como um estado de bem-estar onde o indivíduo consegue realizar seu potencial, lidar com estresses cotidianos e contribuir com a sociedade.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">😟</div>
+          <h3>Ansiedade</h3>
+          <p>É uma resposta normal do corpo ao perigo — mas quando excessiva ou sem motivo claro, pode se tornar um transtorno. Sintomas: coração acelerado, pensamentos negativos, dificuldade de concentração.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">😔</div>
+          <h3>Depressão</h3>
+          <p>Muito além de tristeza passageira. É um transtorno que afeta o humor, energia e interesse por atividades que antes eram prazerosas. Precisa de acompanhamento profissional.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">🔥</div>
+          <h3>Burnout</h3>
+          <p>Esgotamento físico e mental causado por estresse crônico, geralmente relacionado a pressão escolar ou de trabalho. Muito comum em adolescentes e jovens adultos.</p>
+          <div class="stat">1 em 4</div>
+          <p style="font-size:.8rem;color:var(--muted)">jovens relatam burnout escolar</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">📱</div>
+          <h3>Redes sociais e saúde mental</h3>
+          <p>O uso excessivo pode aumentar ansiedade, comparação social e insônia. Mas usadas com consciência, podem ser fonte de apoio e comunidade.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">💤</div>
+          <h3>Sono e saúde mental</h3>
+          <p>Dormir pouco prejudica humor, memória e capacidade de lidar com emoções. Adolescentes precisam de 8-10h por noite. Telas antes de dormir atrapalham muito.</p>
+        </div>
+      </div>
+
+      <div class="info-fact-bar fade-in">
+        <h3>📊 Dados sobre saúde mental em jovens no Brasil</h3>
+        <div class="fact-item">
+          <div class="fact-label"><span>Jovens que relatam ansiedade frequente</span><span>64%</span></div>
+          <div class="fact-track"><div class="fact-fill" style="width:64%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div>
+        </div>
+        <div class="fact-item">
+          <div class="fact-label"><span>Passam mais de 5h/dia em redes sociais</span><span>41%</span></div>
+          <div class="fact-track"><div class="fact-fill" style="width:41%;background:linear-gradient(90deg,var(--accent2),var(--accent4))"></div></div>
+        </div>
+        <div class="fact-item">
+          <div class="fact-label"><span>Nunca conversaram sobre saúde mental</span><span>52%</span></div>
+          <div class="fact-track"><div class="fact-fill" style="width:52%;background:linear-gradient(90deg,var(--accent4),var(--accent3))"></div></div>
+        </div>
+        <div class="fact-item">
+          <div class="fact-label"><span>Sentem que a escola não apoia o tema</span><span>71%</span></div>
+          <div class="fact-track"><div class="fact-fill" style="width:71%;background:linear-gradient(90deg,var(--accent3),var(--accent))"></div></div>
+        </div>
+      </div>
+
+      <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem">💡 O que ajuda a cuidar da mente?</h3>
+      <div class="info-tips">
+        <div class="tip-card"><div class="tip-icon">🏃</div><div><h4>Exercício físico</h4><p>30 min por dia reduzem ansiedade e liberam endorfina, o hormônio do bem-estar.</p></div></div>
+        <div class="tip-card"><div class="tip-icon">🗣️</div><div><h4>Falar sobre o que sente</h4><p>Conversar com amigos, família ou um profissional alivia muito. Não carregue tudo sozinho.</p></div></div>
+        <div class="tip-card"><div class="tip-icon">📵</div><div><h4>Pausas digitais</h4><p>Desconectar por períodos ajuda a reduzir a comparação e o estresse causado pelas redes.</p></div></div>
+        <div class="tip-card"><div class="tip-icon">🎨</div><div><h4>Atividades criativas</h4><p>Arte, música, escrita — expressão criativa é uma forma poderosa de processar emoções.</p></div></div>
+        <div class="tip-card"><div class="tip-icon">😮‍💨</div><div><h4>Respiração consciente</h4><p>Técnicas simples de respiração ativam o sistema parassimpático e reduzem o estresse rapidamente.</p></div></div>
+        <div class="tip-card"><div class="tip-icon">🌿</div><div><h4>Natureza e descanso</h4><p>Contato com a natureza e tempo de qualidade de descanso são fundamentais para a recuperação mental.</p></div></div>
+      </div>
+
+      <div class="page-actions">
+        <button class="btn btn-ghost" onclick="goTo('home')">← Início</button>
+        <button class="btn btn-primary" onclick="goTo('quiz')">Ir para o Quiz →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 3: QUIZ ═══ -->
+<div class="screen" id="quiz">
+  <div style="flex:1;overflow-y:auto;padding-bottom:2rem">
+    <div style="max-width:720px;margin:0 auto;padding:2rem">
+      <div class="section-header">
+        <div class="section-eyebrow">🎯 Módulo 2</div>
+        <h2 class="section-title">Quiz: O quanto você sabe?</h2>
+        <p class="section-desc">Teste seus conhecimentos sobre saúde mental. Sem julgamentos — cada erro é uma chance de aprender!</p>
+      </div>
+
+      <div id="quiz-content"></div>
+      <div id="quiz-result" style="display:none"></div>
+
+      <div class="page-actions" id="quiz-page-actions">
+        <button class="btn btn-ghost" onclick="goTo('info')">← Voltar</button>
+        <div class="quiz-nav" id="quiz-nav-btns">
+          <button class="btn btn-primary" id="quiz-next-btn" onclick="nextQuestion()" disabled>Próxima →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 4: GAME ═══ -->
+<div class="screen" id="game">
+  <div style="flex:1;overflow-y:auto;padding-bottom:2rem">
+    <div style="max-width:800px;margin:0 auto;padding:2rem">
+      <div class="section-header">
+        <div class="section-eyebrow">🎮 Módulo 3</div>
+        <h2 class="section-title">Jogo de Escolhas</h2>
+        <p class="section-desc">Você vai encontrar situações do dia a dia. Escolha como reagir e veja o impacto no bem-estar!</p>
+      </div>
+
+      <div id="game-content"></div>
+      <div id="game-end" style="display:none"></div>
+
+      <div class="page-actions" id="game-page-actions">
+        <button class="btn btn-ghost" onclick="goTo('quiz')">← Voltar</button>
+        <button class="btn btn-primary" id="game-next-btn" onclick="nextScenario()" style="display:none">Próxima situação →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 5: APPS ═══ -->
+<div class="screen" id="apps">
+  <div style="flex:1;overflow-y:auto;padding-bottom:2rem">
+    <div style="max-width:900px;margin:0 auto;padding:2rem">
+      <div class="section-header">
+        <div class="section-eyebrow">📱 Módulo 4</div>
+        <h2 class="section-title">Avaliação de Apps</h2>
+        <p class="section-desc">Explore apps de saúde mental e avalie cada um com base em critérios reais. O que funciona de verdade?</p>
+      </div>
+
+      <div class="apps-grid" id="apps-grid"></div>
+      <div id="app-detail-section"></div>
+
+      <div class="page-actions">
+        <button class="btn btn-ghost" onclick="goTo('game')">← Voltar</button>
+        <button class="btn btn-primary" onclick="goTo('reflection')">Ir para o Mural →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 6: REFLECTION ═══ -->
+<div class="screen" id="reflection">
+  <div style="flex:1;overflow-y:auto;padding-bottom:2rem">
+    <div style="max-width:900px;margin:0 auto;padding:2rem">
+      <div class="section-header">
+        <div class="section-eyebrow">💬 Módulo 5</div>
+        <h2 class="section-title">Mural de Reflexões</h2>
+        <p class="section-desc">Compartilhe o que ficou da experiência de hoje. Sem certo ou errado — só o que você sente.</p>
+      </div>
+
+      <div class="reflection-form">
+        <div class="form-group">
+          <label class="form-label">Como você está se sentindo agora? <span>*</span></label>
+          <div class="emoji-picker" id="mood-picker">
+            <div class="emoji-opt" onclick="selectMood(this,'😄')">😄</div>
+            <div class="emoji-opt" onclick="selectMood(this,'🙂')">🙂</div>
+            <div class="emoji-opt" onclick="selectMood(this,'😐')">😐</div>
+            <div class="emoji-opt" onclick="selectMood(this,'😟')">😟</div>
+            <div class="emoji-opt" onclick="selectMood(this,'😤')">😤</div>
+            <div class="emoji-opt" onclick="selectMood(this,'🤯')">🤯</div>
+            <div class="emoji-opt" onclick="selectMood(this,'💭')">💭</div>
+            <div class="emoji-opt" onclick="selectMood(this,'✨')">✨</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">O que você vai levar da experiência de hoje? <span>*</span></label>
+          <textarea class="reflection-input" id="reflection-text" placeholder="Ex: Aprendi que falar sobre o que sinto é importante. Nunca tinha pensado que..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Seu nome (opcional)</label>
+          <input type="text" class="reflection-input" id="reflection-name" placeholder="Anônimo" style="resize:none;min-height:auto;padding:.75rem 1rem">
+        </div>
+
+        <button class="btn btn-primary" onclick="submitReflection()" style="width:100%;justify-content:center">
+          Adicionar ao mural ✨
+        </button>
+      </div>
+
+      <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:1.25rem">🗂️ Mural da turma</h3>
+      <div class="mural-grid" id="mural-grid">
+        <div class="mural-empty" id="mural-empty">
+          Nenhuma reflexão ainda. Seja o primeiro! 🌱
+        </div>
+      </div>
+
+      <div class="page-actions">
+        <button class="btn btn-ghost" onclick="goTo('apps')">← Voltar</button>
+        <button class="btn btn-outline" onclick="goTo('home')">🏠 Recomeçar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── NAVIGATION ───
+const screens = ['home','info','quiz','game','apps','reflection'];
+let currentScreen = 'home';
+const visited = new Set(['home']);
+
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  currentScreen = id;
+  visited.add(id);
+  updateNav();
+  window.scrollTo(0,0);
+  if(id==='quiz' && !quizInitialized) initQuiz();
+  if(id==='game' && !gameInitialized) initGame();
+  if(id==='apps' && !appsInitialized) initApps();
+}
+
+function updateNav() {
+  const idx = screens.indexOf(currentScreen);
+  const pct = (idx/(screens.length-1))*100;
+  document.getElementById('progress').style.width = pct+'%';
+  screens.forEach((s,i) => {
+    const el = document.getElementById('step-'+i);
+    el.classList.remove('active','done');
+    if(s===currentScreen) el.classList.add('active');
+    else if(visited.has(s)) el.classList.add('done');
+  });
+}
+
+// ─── QUIZ DATA ───
+const quizData = [
+  {
+    q: "De acordo com a OMS, saúde mental é...",
+    tag: "🧠 Conceito",
+    options: [
+      "Apenas a ausência de doenças mentais",
+      "Um estado de bem-estar onde o indivíduo realiza seu potencial e lida com o estresse do cotidiano",
+      "Ser feliz o tempo todo e nunca sentir tristeza",
+      "Somente o aspecto psicológico, sem relação com o físico"
+    ],
+    correct: 1,
+    feedback: "Correto! A OMS define saúde mental como muito mais do que a ausência de doença — é um estado positivo de bem-estar que permite à pessoa viver plenamente."
+  },
+  {
+    q: "Qual desses NÃO é um sintoma comum de ansiedade?",
+    tag: "😟 Ansiedade",
+    options: [
+      "Coração acelerado (taquicardia)",
+      "Dificuldade de concentração",
+      "Aumento de apetite constante",
+      "Tensão muscular e inquietação"
+    ],
+    correct: 2,
+    feedback: "Exato! Aumento de apetite constante não é um sintoma típico de ansiedade. A ansiedade geralmente causa perda de apetite, não aumento. Os outros sintomas são muito comuns."
+  },
+  {
+    q: "Burnout é mais relacionado a qual fator?",
+    tag: "🔥 Burnout",
+    options: [
+      "Alimentação inadequada",
+      "Excesso de horas dormindo",
+      "Estresse crônico e sobrecarga sem recuperação",
+      "Falta de exercício físico"
+    ],
+    correct: 2,
+    feedback: "Isso mesmo! Burnout é causado por estresse crônico e esgotamento sem recuperação adequada. É muito comum em estudantes com alta pressão escolar e profissionais sobrecarregados."
+  },
+  {
+    q: "Qual é o impacto das redes sociais NA saúde mental dos jovens?",
+    tag: "📱 Tecnologia",
+    options: [
+      "Sempre negativo — devemos evitar completamente",
+      "Sempre positivo — conectam pessoas e criam comunidades",
+      "Neutro — não têm qualquer impacto comprovado",
+      "Depende do uso: podem ser prejudiciais ou benéficas"
+    ],
+    correct: 3,
+    feedback: "Perfeito! A relação é complexa. Uso excessivo e comparação social podem ser prejudiciais, mas conexões genuínas e comunidades de suporte podem ser muito benéficas."
+  },
+  {
+    q: "Quantas horas de sono adolescentes (14-17 anos) precisam por noite?",
+    tag: "💤 Sono",
+    options: ["5 a 6 horas", "6 a 7 horas", "8 a 10 horas", "11 a 12 horas"],
+    correct: 2,
+    feedback: "Correto! A National Sleep Foundation recomenda 8 a 10 horas para adolescentes. O sono é fundamental para memória, humor e saúde mental. A privação de sono aumenta risco de ansiedade e depressão."
+  },
+  {
+    q: "O que é mais indicado quando alguém está passando por sofrimento emocional intenso?",
+    tag: "🆘 Apoio",
+    options: [
+      "Ignorar os sentimentos e 'seguir em frente'",
+      "Buscar apoio profissional e falar com pessoas de confiança",
+      "Usar redes sociais para distrair totalmente",
+      "Ficar em isolamento até passar naturalmente"
+    ],
+    correct: 1,
+    feedback: "Exatamente! Buscar apoio profissional (psicólogo, psiquiatra) e conversar com pessoas de confiança são as abordagens mais eficazes. Ignorar ou se isolar tende a piorar o quadro."
+  }
+];
+
+let quizInitialized = false;
+let currentQ = 0;
+let quizScore = 0;
+let answered = false;
+
+function initQuiz() {
+  quizInitialized = true;
+  currentQ = 0; quizScore = 0;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if(currentQ >= quizData.length) { showQuizResult(); return; }
+  answered = false;
+  document.getElementById('quiz-next-btn').disabled = true;
+  const q = quizData[currentQ];
+  const letters = ['A','B','C','D'];
+  document.getElementById('quiz-content').innerHTML = `
+    <div class="quiz-meta">
+      <div class="quiz-counter">Questão ${currentQ+1} de ${quizData.length}</div>
+      <div class="quiz-score-display">⭐ ${quizScore} ponto${quizScore!==1?'s':''}</div>
+    </div>
+    <div class="quiz-card fade-in">
+      <div class="quiz-tag"><span class="tag" style="background:rgba(124,111,247,.15);color:var(--accent)">${q.tag}</span></div>
+      <div class="quiz-question">${q.q}</div>
+      <div class="quiz-options">
+        ${q.options.map((opt,i)=>`
+          <button class="quiz-option" onclick="selectAnswer(${i})">
+            <span class="opt-letter">${letters[i]}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="quiz-feedback" id="quiz-fb"></div>
+    </div>
+  `;
+}
+
+function selectAnswer(idx) {
+  if(answered) return;
+  answered = true;
+  const q = quizData[currentQ];
+  const opts = document.querySelectorAll('.quiz-option');
+  opts.forEach(o => o.classList.add('disabled'));
+  if(idx === q.correct) {
+    opts[idx].classList.add('correct');
+    quizScore++;
+    showFeedback(true, '✅ ' + q.feedback);
+  } else {
+    opts[idx].classList.add('wrong');
+    opts[q.correct].classList.add('correct');
+    showFeedback(false, '❌ Quase! ' + q.feedback);
+  }
+  document.getElementById('quiz-next-btn').disabled = false;
+  // update score display
+  const sc = document.querySelector('.quiz-score-display');
+  if(sc) sc.textContent = `⭐ ${quizScore} ponto${quizScore!==1?'s':''}`;
+}
+
+function showFeedback(correct, msg) {
+  const fb = document.getElementById('quiz-fb');
+  fb.className = 'quiz-feedback show ' + (correct?'correct':'wrong');
+  fb.textContent = msg;
+}
+
+function nextQuestion() {
+  currentQ++;
+  renderQuestion();
+}
+
+function showQuizResult() {
+  const pct = Math.round((quizScore/quizData.length)*100);
+  let emoji, label, desc, stars;
+  if(pct >= 85) { emoji='🏆'; label='Incrível!'; desc='Você mandou muito bem! Seu conhecimento sobre saúde mental é excelente.'; stars='⭐⭐⭐'; }
+  else if(pct >= 60) { emoji='🎉'; label='Muito bem!'; desc='Ótimo desempenho! Você já tem uma boa base sobre o tema.'; stars='⭐⭐'; }
+  else { emoji='🌱'; label='Bom começo!'; desc='Cada erro é uma oportunidade de aprender. Você saiu daqui sabendo mais do que entrou!'; stars='⭐'; }
+  document.getElementById('quiz-content').style.display='none';
+  document.getElementById('quiz-result').style.display='block';
+  document.getElementById('quiz-result').innerHTML = `
+    <div class="quiz-result fade-in">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-score">${quizScore}/${quizData.length}</div>
+      <div class="result-stars">${stars}</div>
+      <div class="result-label">${label}</div>
+      <div class="result-desc">${desc}</div>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-ghost" onclick="restartQuiz()">🔄 Tentar novamente</button>
+        <button class="btn btn-primary" onclick="goTo('game')">Próximo: Jogo →</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('quiz-page-actions').style.display='none';
+}
+
+function restartQuiz() {
+  currentQ=0; quizScore=0; answered=false;
+  document.getElementById('quiz-content').style.display='block';
+  document.getElementById('quiz-result').style.display='none';
+  document.getElementById('quiz-page-actions').style.display='flex';
+  renderQuestion();
+}
+
+// ─── GAME DATA ───
+const scenarios = [
+  {
+    char: { avatar:'😓', name:'Lucas, 16 anos', context:'Segunda-feira, antes da prova de química' },
+    text: 'Lucas não dormiu bem e está com dor de cabeça. Tem uma prova em 2 horas e ainda não estudou o último assunto. Um amigo manda mensagem chamando pra jogar videogame. O que Lucas deveria fazer?',
+    choices: [
+      { text:'Ir jogar — a prova já era mesmo.', icon:'🎮', type:'bad', outcome:'❌ Fugir da situação alivia por 5 minutos, mas aumenta a ansiedade depois. Lucas vai se sentir pior antes da prova e provavelmente não vai bem.' },
+      { text:'Estudar o que puder, fazer uma pausa breve e dormir cedo depois.', icon:'📚', type:'good', outcome:'✅ Ótima escolha! Estudar de forma focada e garantir descanso é muito mais eficaz do que estudar a noite toda em pânico.' },
+      { text:'Estudar a noite toda sem parar até a prova.', icon:'😰', type:'neutral', outcome:'⚠️ Maratonar sem dormir prejudica a memória e a concentração na hora da prova. Uma noite bem dormida vale mais que horas de estudo exausto.' }
+    ]
+  },
+  {
+    char: { avatar:'😢', name:'Mariana, 17 anos', context:'Após ver posts no Instagram' },
+    text: 'Mariana está se sentindo para baixo depois de passar 2h no Instagram vendo fotos de pessoas em festas, viagens e com corpos "perfeitos". Ela começa a se comparar e se sentir inadequada. O que ela poderia fazer?',
+    choices: [
+      { text:'Continuar scrollando — talvez apareça algo legal.', icon:'📱', type:'bad', outcome:'❌ Continuar na espiral de comparação vai piorar o sentimento. O algoritmo vai mostrar mais do mesmo.' },
+      { text:'Fechar o app, sair para caminhar ou ligar para uma amiga.', icon:'🌿', type:'good', outcome:'✅ Perfeito! Desconectar e fazer algo que traga conexão real é exatamente o que funciona. O contato humano genuíno é o antídoto para a solidão digital.' },
+      { text:'Postar uma foto editada para "competir".', icon:'📸', type:'neutral', outcome:'⚠️ Postar para parecer melhor alimenta o ciclo de comparação — para você e para quem te segue. Não resolve o sentimento de inadequação.' }
+    ]
+  },
+  {
+    char: { avatar:'😰', name:'Pedro, 15 anos', context:'Durante um episódio de ansiedade' },
+    text: 'Pedro está numa situação social (apresentação na escola) e sente o coração acelerar, as mãos suarem e os pensamentos ficarem acelerados. Ele reconhece que está ansioso. Qual seria a melhor resposta imediata?',
+    choices: [
+      { text:'Sair correndo e evitar a situação completamente.', icon:'🏃', type:'bad', outcome:'❌ Evitar reforça a ansiedade a longo prazo. O cérebro aprende que a situação é perigosa, tornando a próxima vez ainda mais difícil.' },
+      { text:'Respirar fundo (4 tempos inspirando, 4 segurando, 4 expirando) e focar no momento presente.', icon:'😮‍💨', type:'good', outcome:'✅ Excelente! A respiração diafragmática ativa o sistema parassimpático, reduzindo a resposta de estresse em minutos. É uma técnica comprovada pela ciência.' },
+      { text:'Fingir que está bem e ignorar completamente os sintomas.', icon:'😬', type:'neutral', outcome:'⚠️ Ignorar funciona no curto prazo, mas os sintomas tendem a voltar. Reconhecer a ansiedade sem se fundir a ela é mais eficaz.' }
+    ]
+  },
+  {
+    char: { avatar:'😔', name:'Ana, 16 anos', context:'Depois de semanas se sentindo mal' },
+    text: 'Ana está há 3 semanas se sentindo triste, sem vontade de fazer nada, se afastando dos amigos e dormindo muito. Ela acha que "vai passar". O que seria mais adequado?',
+    choices: [
+      { text:'Esperar — todo mundo tem fases ruins, vai passar.', icon:'⏳', type:'neutral', outcome:'⚠️ 3 semanas com múltiplos sintomas pode indicar depressão. "Vai passar" pode ser verdade, mas ignorar esse tempo todo pode deixar tudo pior.' },
+      { text:'Conversar com um adulto de confiança e buscar apoio de um profissional.', icon:'🗣️', type:'good', outcome:'✅ Isso! Sintomas persistentes por mais de 2 semanas merecem atenção profissional. Pedir ajuda não é fraqueza — é um ato de coragem e autocuidado.' },
+      { text:'Se forçar a parecer animada para não preocupar ninguém.', icon:'🎭', type:'bad', outcome:'❌ Fingir que está bem isola ainda mais a pessoa. Ana precisa de apoio real, não de máscaras. Esconder só aumenta o peso do sofrimento.' }
+    ]
+  },
+  {
+    char: { avatar:'😤', name:'Rafael, 17 anos', context:'Conflito com os pais' },
+    text: 'Rafael está com raiva depois de uma discussão com os pais. Ele sente vontade de quebrar coisas e mandar mensagens raivosas no WhatsApp para a família. O que seria mais saudável?',
+    choices: [
+      { text:'Mandar as mensagens raivosas logo — precisa ser honesto!', icon:'💬', type:'bad', outcome:'❌ Mensagens no pico da raiva geralmente agravam conflitos. As palavras ditas em estado emocional intenso são difíceis de desfazer.' },
+      { text:'Dar uma volta, ouvir música, esperar a raiva baixar antes de responder.', icon:'🎵', type:'good', outcome:'✅ Regulação emocional! Dar um tempo antes de agir permite que o córtex pré-frontal (responsável pela razão) retome o controle sobre a amígdala (responsável pelas emoções).' },
+      { text:'Se trancar no quarto e não falar com ninguém por dias.', icon:'🚪', type:'neutral', outcome:'⚠️ Um curto isolamento para se acalmar é ok. Mas dias sem comunicação podem aprofundar o conflito e o isolamento emocional.' }
+    ]
+  }
+];
+
+let gameInitialized = false;
+let currentScenario = 0;
+let wellbeing = 60;
+let gameAnswered = false;
+
+function initGame() {
+  gameInitialized = true;
+  currentScenario = 0; wellbeing = 60; gameAnswered = false;
+  renderScenario();
+}
+
+function renderScenario() {
+  if(currentScenario >= scenarios.length) { showGameEnd(); return; }
+  gameAnswered = false;
+  document.getElementById('game-next-btn').style.display='none';
+  const s = scenarios[currentScenario];
+  document.getElementById('game-content').innerHTML = `
+    <div class="game-header">
+      <div class="section-eyebrow" style="margin:0">Situação ${currentScenario+1} de ${scenarios.length}</div>
+      <div class="game-stats">
+        <div class="game-stat">❤️ Bem-estar: <strong id="wellbeing-val">${wellbeing}%</strong></div>
+      </div>
+    </div>
+    <div class="game-instruction">Escolha uma resposta para a situação abaixo. Pense bem — cada escolha tem consequências!</div>
+    <div class="scenario-box fade-in">
+      <div class="scenario-character">
+        <div class="char-avatar">${s.char.avatar}</div>
+        <div>
+          <div class="char-name">${s.char.name}</div>
+          <div class="char-context">${s.char.context}</div>
+        </div>
+      </div>
+      <div class="scenario-text">${s.text}</div>
+    </div>
+    <div class="game-choices">
+      ${s.choices.map((c,i)=>`
+        <button class="game-choice" onclick="selectChoice(${i})">
+          <span class="choice-icon">${c.icon}</span>
+          <span>${c.text}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div id="game-outcome-box" class="game-outcome"></div>
+    <div class="wellbeing-bar" style="margin-top:1.5rem">
+      <div class="wellbeing-label"><span>Bem-estar mental</span><span id="wb-pct">${wellbeing}%</span></div>
+      <div class="wellbeing-track"><div class="wellbeing-fill" id="wb-fill" style="width:${wellbeing}%"></div></div>
+    </div>
+  `;
+}
+
+function selectChoice(idx) {
+  if(gameAnswered) return;
+  gameAnswered = true;
+  const s = scenarios[currentScenario];
+  const c = s.choices[idx];
+  const btns = document.querySelectorAll('.game-choice');
+  btns.forEach(b=>b.classList.add('disabled'));
+  btns[idx].classList.add(c.type);
+  const outcome = document.getElementById('game-outcome-box');
+  outcome.className = 'game-outcome show '+c.type;
+  outcome.textContent = c.outcome;
+  // Update wellbeing
+  const delta = c.type==='good'?15 : c.type==='bad'?-15 : -5;
+  wellbeing = Math.max(5, Math.min(100, wellbeing+delta));
+  document.getElementById('wellbeing-val').textContent = wellbeing+'%';
+  document.getElementById('wb-pct').textContent = wellbeing+'%';
+  document.getElementById('wb-fill').style.width = wellbeing+'%';
+  document.getElementById('game-next-btn').style.display='inline-flex';
+}
+
+function nextScenario() {
+  currentScenario++;
+  renderScenario();
+}
+
+function showGameEnd() {
+  document.getElementById('game-content').style.display='none';
+  document.getElementById('game-next-btn').style.display='none';
+  let msg, emoji;
+  if(wellbeing>=80){emoji='🌟';msg='Você tomou decisões excelentes! Suas escolhas mostram maturidade emocional e autocuidado.';}
+  else if(wellbeing>=50){emoji='🌱';msg='Boas escolhas no geral! Sempre há espaço para melhorar, e você já está no caminho certo.';}
+  else{emoji='💪';msg='Situações difíceis pedem respostas mais saudáveis. O que aprendeu aqui pode fazer diferença na vida real!';}
+  document.getElementById('game-end').style.display='block';
+  document.getElementById('game-end').innerHTML=`
+    <div class="game-end fade-in">
+      <div style="font-size:3.5rem">${emoji}</div>
+      <div style="font-size:1rem;color:var(--muted);margin:.5rem 0">Bem-estar final</div>
+      <div class="end-wellbeing" style="color:${wellbeing>=70?'var(--accent3)':wellbeing>=40?'var(--accent4)':'var(--accent2)'}">${wellbeing}%</div>
+      <div style="font-size:1rem;line-height:1.7;color:var(--muted);max-width:420px;margin:1rem auto 2rem">${msg}</div>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-ghost" onclick="restartGame()">🔄 Jogar novamente</button>
+        <button class="btn btn-primary" onclick="goTo('apps')">Próximo: Apps →</button>
+      </div>
+    </div>
+  `;
+}
+
+function restartGame() {
+  currentScenario=0; wellbeing=60; gameAnswered=false;
+  document.getElementById('game-content').style.display='block';
+  document.getElementById('game-end').style.display='none';
+  renderScenario();
+}
+
+// ─── APPS DATA ───
+const appsData = [
+  {
+    icon:'🧘', name:'Headspace', type:'Meditação e mindfulness',
+    desc:'App de meditação guiada com programas para ansiedade, sono e foco.',
+    tags:[{label:'Meditação',c:'var(--accent)'},{label:'Sono',c:'var(--accent3)'},{label:'Gratuito parcial',c:'var(--accent4)'}],
+    criteria:['Facilidade de uso','Conteúdo relevante','Acessibilidade','Impacto percebido']
+  },
+  {
+    icon:'🌊', name:'Calm', type:'Relaxamento e sono',
+    desc:'Histórias para dormir, sons ambientes e meditações para reduzir estresse.',
+    tags:[{label:'Relaxamento',c:'var(--accent2)'},{label:'Sono',c:'var(--accent3)'},{label:'Pago',c:'var(--muted)'}],
+    criteria:['Facilidade de uso','Conteúdo relevante','Acessibilidade','Impacto percebido']
+  },
+  {
+    icon:'📓', name:'Diário de Humor', type:'Registro emocional',
+    desc:'Registre como você se sente dia a dia e identifique padrões emocionais ao longo do tempo.',
+    tags:[{label:'Autoconhecimento',c:'var(--accent)'},{label:'Diário',c:'var(--accent4)'},{label:'Gratuito',c:'var(--accent3)'}],
+    criteria:['Facilidade de uso','Utilidade prática','Privacidade','Impacto percebido']
+  },
+  {
+    icon:'💬', name:'CVV Chat', type:'Apoio emocional',
+    desc:'Centro de Valorização da Vida — suporte emocional gratuito por chat, 24 horas, 7 dias por semana.',
+    tags:[{label:'Apoio',c:'var(--accent2)'},{label:'Crise',c:'var(--accent)'},{label:'Gratuito',c:'var(--accent3)'}],
+    criteria:['Facilidade de acesso','Segurança','Importância social','Confiabilidade']
+  },
+  {
+    icon:'🧠', name:'Wysa', type:'IA para apoio emocional',
+    desc:'Chatbot com inteligência artificial para conversar sobre sentimentos e aprender técnicas de CBT.',
+    tags:[{label:'IA',c:'var(--accent)'},{label:'CBT',c:'var(--accent2)'},{label:'Gratuito parcial',c:'var(--accent4)'}],
+    criteria:['Facilidade de uso','Conteúdo relevante','Confiança no app','Impacto percebido']
+  },
+  {
+    icon:'📵', name:'Digital Detox', type:'Controle de uso de tela',
+    desc:'Ajuda a criar rotinas de desconexão e monitorar o tempo de tela de forma consciente.',
+    tags:[{label:'Bem-estar digital',c:'var(--accent3)'},{label:'Foco',c:'var(--accent)'},{label:'Gratuito',c:'var(--accent4)'}],
+    criteria:['Facilidade de uso','Eficácia prática','Impacto no bem-estar','Design']
+  }
+];
+
+let appsInitialized = false;
+const appRatings = {};
+
+function initApps() {
+  appsInitialized = true;
+  const grid = document.getElementById('apps-grid');
+  grid.innerHTML = appsData.map((a,i)=>`
+    <div class="app-card" id="app-card-${i}" onclick="selectApp(${i})">
+      <div class="app-icon">${a.icon}</div>
+      <div class="app-name">${a.name}</div>
+      <div class="app-type">${a.type}</div>
+      <div class="app-desc">${a.desc}</div>
+      <div class="app-tags">${a.tags.map(t=>`<span class="tag" style="background:${t.c}22;color:${t.c};border:1px solid ${t.c}44">${t.label}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+
+function selectApp(idx) {
+  document.querySelectorAll('.app-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('app-card-'+idx).classList.add('selected');
+  const a = appsData[idx];
+  if(!appRatings[idx]) appRatings[idx]={stars:{},comment:''};
+  const det = document.getElementById('app-detail-section');
+  det.innerHTML = `
+    <div class="app-detail show fade-in">
+      <div class="app-detail-header">
+        <div class="app-detail-icon">${a.icon}</div>
+        <div>
+          <div class="app-detail-name">${a.name}</div>
+          <div class="app-detail-sub">${a.type}</div>
+        </div>
+      </div>
+      <div class="rating-section">
+        <h3>⭐ Avalie este app</h3>
+        <div class="rating-criteria">
+          ${a.criteria.map((c,ci)=>`
+            <div class="rating-item">
+              <div class="rating-label">${c}</div>
+              <div class="stars-input" id="stars-${idx}-${ci}">
+                ${[1,2,3,4,5].map(n=>`<button class="star-btn ${(appRatings[idx].stars[ci]||0)>=n?'active':''}" onclick="rateStar(${idx},${ci},${n})">★</button>`).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:.75rem">💭 O que você acha deste app?</h3>
+        <textarea class="reflection-input" id="app-comment-${idx}" placeholder="Escreva sua análise: pontos positivos, negativos, para quem indicaria..." onchange="saveComment(${idx})">${appRatings[idx].comment}</textarea>
+        <button class="btn btn-success" onclick="saveAppReview(${idx})" style="margin-top:.5rem">Salvar avaliação ✓</button>
+      </div>
+    </div>
+  `;
+  det.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function rateStar(appIdx, crit, val) {
+  if(!appRatings[appIdx]) appRatings[appIdx]={stars:{},comment:''};
+  appRatings[appIdx].stars[crit]=val;
+  const cont = document.getElementById(`stars-${appIdx}-${crit}`);
+  cont.querySelectorAll('.star-btn').forEach((s,i)=>{
+    s.classList.toggle('active', i<val);
+  });
+}
+
+function saveComment(appIdx) {
+  if(appRatings[appIdx]) appRatings[appIdx].comment = document.getElementById('app-comment-'+appIdx).value;
+}
+
+function saveAppReview(idx) {
+  saveComment(idx);
+  const btn = event.target;
+  btn.textContent = '✅ Salvo!';
+  btn.style.opacity = '.7';
+  setTimeout(()=>{btn.textContent='Salvar avaliação ✓';btn.style.opacity='1';},1500);
+}
+
+// ─── REFLECTION ───
+let selectedMood = '';
+const noteColors = [
+  'rgba(124,111,247,.15)','rgba(247,111,158,.12)','rgba(111,247,196,.12)',
+  'rgba(247,196,111,.12)','rgba(111,196,247,.12)','rgba(196,111,247,.12)'
+];
+
+function selectMood(el, emoji) {
+  document.querySelectorAll('.emoji-opt').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedMood = emoji;
+}
+
+function submitReflection() {
+  const text = document.getElementById('reflection-text').value.trim();
+  if(!selectedMood) { alert('Escolha um emoji de humor primeiro!'); return; }
+  if(!text) { alert('Escreva sua reflexão antes de enviar!'); return; }
+  const name = document.getElementById('reflection-name').value.trim() || 'Anônimo';
+  addToMural(selectedMood, text, name);
+  // Reset
+  document.querySelectorAll('.emoji-opt').forEach(e=>e.classList.remove('selected'));
+  document.getElementById('reflection-text').value='';
+  document.getElementById('reflection-name').value='';
+  selectedMood='';
+}
+
+const muralNotes = [];
+function addToMural(emoji, text, name) {
+  muralNotes.push({emoji,text,name});
+  renderMural();
+}
+
+function renderMural() {
+  const grid = document.getElementById('mural-grid');
+  document.getElementById('mural-empty').style.display = muralNotes.length ? 'none':'block';
+  // Remove old notes
+  grid.querySelectorAll('.mural-note').forEach(n=>n.remove());
+  muralNotes.forEach((n,i)=>{
+    const div = document.createElement('div');
+    div.className = 'mural-note';
+    div.style.background = noteColors[i%noteColors.length];
+    div.style.border = '1px solid '+noteColors[i%noteColors.length].replace('.15',',.4').replace('.12',',.35');
+    div.innerHTML = `
+      <div class="mural-note-emoji">${n.emoji}</div>
+      <div class="mural-note-text">${n.text}</div>
+      <div class="mural-note-author">— ${n.name}</div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+// ─── INIT ───
+updateNav();
+</script>
+</body>
+</html>
